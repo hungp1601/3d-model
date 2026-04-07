@@ -20,7 +20,7 @@ export class TooltipController {
     manager.onPartUnhovered = () => this._hide();
 
     // Track mouse position globally
-    window.addEventListener('pointermove', (e) => {
+    window.addEventListener("pointermove", (e) => {
       this._mouseX = e.clientX;
       this._mouseY = e.clientY;
       if (this._visible) this._updatePosition();
@@ -29,13 +29,13 @@ export class TooltipController {
 
   _show(text) {
     this.el.textContent = text;
-    this.el.style.display = 'block';
+    this.el.style.display = "block";
     this._visible = true;
     this._updatePosition();
   }
 
   _hide() {
-    this.el.style.display = 'none';
+    this.el.style.display = "none";
     this._visible = false;
   }
 
@@ -55,7 +55,7 @@ export class TooltipController {
     if (y + h > vh) y = vh - h - 4;
     if (y < 0) y = 4;
 
-    this.el.style.left = x + 'px';
-    this.el.style.top = y + 'px';
+    this.el.style.left = x + "px";
+    this.el.style.top = y + "px";
   }
 }

@@ -1,4 +1,4 @@
-import * as THREE from 'https://esm.sh/three@0.170.0';
+import * as THREE from "https://esm.sh/three@0.170.0";
 
 /**
  * Manages all gun parts: raycasting for click/hover, explode/reset API.
@@ -36,9 +36,9 @@ export class GunPartManager {
 
   /** Start listening for pointer events on the canvas. */
   enable() {
-    this.canvas.addEventListener('pointerdown', this._onDownBound);
-    this.canvas.addEventListener('pointerup', this._onUpBound);
-    this.canvas.addEventListener('pointermove', this._onMoveBound);
+    this.canvas.addEventListener("pointerdown", this._onDownBound);
+    this.canvas.addEventListener("pointerup", this._onUpBound);
+    this.canvas.addEventListener("pointermove", this._onMoveBound);
   }
 
   /** Update mouse NDC coords from a DOM event. */
@@ -51,13 +51,13 @@ export class GunPartManager {
   /** Raycast against all part meshes/groups. Returns GunPart or null. */
   _raycastPart() {
     this._raycaster.setFromCamera(this._mouse, this.camera);
-    const objects = this.parts.map(p => p.mesh);
+    const objects = this.parts.map((p) => p.mesh);
     const hits = this._raycaster.intersectObjects(objects, true);
     if (hits.length === 0) return null;
     // Walk up from hit object to find which part group/mesh owns it
     let obj = hits[0].object;
     while (obj) {
-      const part = this.parts.find(p => p.mesh === obj);
+      const part = this.parts.find((p) => p.mesh === obj);
       if (part) return part;
       obj = obj.parent;
     }
@@ -93,7 +93,7 @@ export class GunPartManager {
     } else {
       // Isolate: hide all except clicked part
       for (const p of this.parts) {
-        p.mesh.visible = (p === part);
+        p.mesh.visible = p === part;
       }
       this._isolatedPart = part;
     }
@@ -104,13 +104,13 @@ export class GunPartManager {
     const hitPart = this._raycastPart();
 
     if (hitPart) {
-      this.canvas.style.cursor = 'pointer';
+      this.canvas.style.cursor = "pointer";
       if (hitPart !== this._lastHovered) {
         this._lastHovered = hitPart;
         if (this.onPartHovered) this.onPartHovered(hitPart);
       }
     } else {
-      this.canvas.style.cursor = 'default';
+      this.canvas.style.cursor = "default";
       if (this._lastHovered) {
         this._lastHovered = null;
         if (this.onPartUnhovered) this.onPartUnhovered();

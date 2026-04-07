@@ -1,15 +1,15 @@
-import * as THREE from 'https://esm.sh/three@0.170.0';
-import { GLTFLoader } from 'https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
-import { GunPart } from './GunPart.js';
-import { GunPartManager } from './GunPartManager.js';
-import { OrbitCamera } from './OrbitCamera.js';
-import { TooltipController } from './TooltipController.js';
-import { UIController } from './UIController.js';
+import * as THREE from "https://esm.sh/three@0.170.0";
+import { GLTFLoader } from "https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js";
+import { GunPart } from "./GunPart.js";
+import { GunPartManager } from "./GunPartManager.js";
+import { OrbitCamera } from "./OrbitCamera.js";
+import { TooltipController } from "./TooltipController.js";
+import { UIController } from "./UIController.js";
 
 // ---------------------------------------------------------------
 // Renderer & Scene
 // ---------------------------------------------------------------
-const canvas = document.getElementById('viewer');
+const canvas = document.getElementById("viewer");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -24,7 +24,10 @@ scene.background = new THREE.Color(0x1a2240);
 // Camera
 // ---------------------------------------------------------------
 const camera = new THREE.PerspectiveCamera(
-  50, window.innerWidth / window.innerHeight, 0.01, 100
+  50,
+  window.innerWidth / window.innerHeight,
+  0.01,
+  100,
 );
 
 // ---------------------------------------------------------------
@@ -48,17 +51,13 @@ scene.add(rimLight);
 // ---------------------------------------------------------------
 // Orbit Camera
 // ---------------------------------------------------------------
-const orbitCamera = new OrbitCamera(
-  camera,
-  new THREE.Vector3(0, 0, 0),
-  canvas
-);
+const orbitCamera = new OrbitCamera(camera, new THREE.Vector3(0, 0, 0), canvas);
 
 // ---------------------------------------------------------------
 // Load GLB Model
 // ---------------------------------------------------------------
 const loader = new GLTFLoader();
-const MODEL_PATH = 'mrc_-_modular_rifle_caseless.glb';
+const MODEL_PATH = "mrc_-_modular_rifle_caseless.glb";
 
 loader.load(
   MODEL_PATH,
@@ -101,15 +100,27 @@ loader.load(
     // Split: FlashHider front 15%, Barrel next 25%, Receiver next 35%, Bolt back 25%
     const splits = [
       zMax - zRange * 0.15,
-      zMax - zRange * 0.40,
+      zMax - zRange * 0.4,
       zMax - zRange * 0.75,
     ];
 
     const partDefs = [
-      { name: 'FlashHider', vn: 'Loa che lửa',   offset: new THREE.Vector3(0, 0, 0.6) },
-      { name: 'Barrel',     vn: 'Nòng súng',      offset: new THREE.Vector3(0, 0, 0.35) },
-      { name: 'Receiver',   vn: 'Hộp khoá nòng',  offset: new THREE.Vector3(0, -0.3, 0) },
-      { name: 'Bolt',       vn: 'Khoá nòng',      offset: new THREE.Vector3(0, 0.3, 0) },
+      {
+        name: "FlashHider",
+        vn: "Loa che lửa",
+        offset: new THREE.Vector3(0, 0, 0.6),
+      },
+      {
+        name: "Barrel",
+        vn: "Nòng súng",
+        offset: new THREE.Vector3(0, 0, 0.35),
+      },
+      {
+        name: "Receiver",
+        vn: "Hộp khoá nòng",
+        offset: new THREE.Vector3(0, -0.3, 0),
+      },
+      { name: "Bolt", vn: "Khoá nòng", offset: new THREE.Vector3(0, 0.3, 0) },
     ];
 
     // Create 4 groups
@@ -129,21 +140,21 @@ loader.load(
     scene.add(pivot);
 
     // 5. Create GunPart instances
-    const gunParts = partDefs.map((def, i) =>
-      new GunPart(groups[i], def.vn, def.offset)
+    const gunParts = partDefs.map(
+      (def, i) => new GunPart(groups[i], def.vn, def.offset),
     );
 
     // 6. Wire up controllers
     const manager = new GunPartManager(camera, gunParts, canvas);
     manager.enable();
 
-    const tooltipEl = document.getElementById('tooltip');
+    const tooltipEl = document.getElementById("tooltip");
     new TooltipController(tooltipEl, manager);
     new UIController(manager, orbitCamera);
 
     // Hide loading indicator
-    tooltipEl.style.display = 'none';
-    tooltipEl.style.transform = '';
+    tooltipEl.style.display = "none";
+    tooltipEl.style.transform = "";
 
     // 7. Animation loop
     const clock = new THREE.Clock();
@@ -159,29 +170,29 @@ loader.load(
   (xhr) => {
     if (xhr.total) {
       const pct = Math.round((xhr.loaded / xhr.total) * 100);
-      const tip = document.getElementById('tooltip');
+      const tip = document.getElementById("tooltip");
       tip.textContent = `Đang tải model... ${pct}%`;
-      tip.style.display = 'block';
-      tip.style.left = '50%';
-      tip.style.top = '50%';
-      tip.style.transform = 'translate(-50%, -50%)';
+      tip.style.display = "block";
+      tip.style.left = "50%";
+      tip.style.top = "50%";
+      tip.style.transform = "translate(-50%, -50%)";
     }
   },
   (err) => {
-    console.error('Failed to load GLB model:', err);
-    const tip = document.getElementById('tooltip');
-    tip.textContent = 'Lỗi tải model!';
-    tip.style.display = 'block';
-    tip.style.left = '50%';
-    tip.style.top = '50%';
-    tip.style.transform = 'translate(-50%, -50%)';
-  }
+    console.error("Failed to load GLB model:", err);
+    const tip = document.getElementById("tooltip");
+    tip.textContent = "Lỗi tải model!";
+    tip.style.display = "block";
+    tip.style.left = "50%";
+    tip.style.top = "50%";
+    tip.style.transform = "translate(-50%, -50%)";
+  },
 );
 
 // ---------------------------------------------------------------
 // Resize handling
 // ---------------------------------------------------------------
-window.addEventListener('resize', () => {
+window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);

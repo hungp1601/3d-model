@@ -1,4 +1,4 @@
-import * as THREE from 'https://esm.sh/three@0.170.0';
+import * as THREE from "https://esm.sh/three@0.170.0";
 
 /**
  * Orbit camera controller.
@@ -52,17 +52,19 @@ export class OrbitCamera {
   _bindEvents() {
     const c = this.canvas;
 
-    c.addEventListener('pointerdown', (e) => {
-      if (e.button === 0) { // Left
+    c.addEventListener("pointerdown", (e) => {
+      if (e.button === 0) {
+        // Left
         this._isDragging = true;
-      } else if (e.button === 1) { // Middle
+      } else if (e.button === 1) {
+        // Middle
         this._isPanning = true;
       }
       this._prevMouse.x = e.clientX;
       this._prevMouse.y = e.clientY;
     });
 
-    window.addEventListener('pointermove', (e) => {
+    window.addEventListener("pointermove", (e) => {
       const dx = e.clientX - this._prevMouse.x;
       const dy = e.clientY - this._prevMouse.y;
       this._prevMouse.x = e.clientX;
@@ -71,7 +73,11 @@ export class OrbitCamera {
       if (this._isDragging) {
         this._yaw += dx * this.orbitSpeed * 0.002;
         this._pitch -= dy * this.orbitSpeed * 0.002;
-        this._pitch = THREE.MathUtils.clamp(this._pitch, this.minVerticalAngle, this.maxVerticalAngle);
+        this._pitch = THREE.MathUtils.clamp(
+          this._pitch,
+          this.minVerticalAngle,
+          this.maxVerticalAngle,
+        );
       }
 
       if (this._isPanning) {
@@ -88,19 +94,27 @@ export class OrbitCamera {
       }
     });
 
-    window.addEventListener('pointerup', (e) => {
+    window.addEventListener("pointerup", (e) => {
       if (e.button === 0) this._isDragging = false;
       if (e.button === 1) this._isPanning = false;
     });
 
-    c.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      // deltaY > 0 = scroll down = zoom out (increase distance)
-      this._distance += e.deltaY * this.zoomSpeed * 0.002;
-      this._distance = THREE.MathUtils.clamp(this._distance, this.minDistance, this.maxDistance);
-    }, { passive: false });
+    c.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        // deltaY > 0 = scroll down = zoom out (increase distance)
+        this._distance += e.deltaY * this.zoomSpeed * 0.002;
+        this._distance = THREE.MathUtils.clamp(
+          this._distance,
+          this.minDistance,
+          this.maxDistance,
+        );
+      },
+      { passive: false },
+    );
 
-    c.addEventListener('contextmenu', (e) => e.preventDefault());
+    c.addEventListener("contextmenu", (e) => e.preventDefault());
   }
 
   /** Apply camera transform — call each frame. */
@@ -109,12 +123,14 @@ export class OrbitCamera {
     const yawRad = THREE.MathUtils.degToRad(this._yaw);
 
     const rotation = new THREE.Quaternion().setFromEuler(
-      new THREE.Euler(pitchRad, yawRad, 0, 'YXZ')
+      new THREE.Euler(pitchRad, yawRad, 0, "YXZ"),
     );
     const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(rotation);
 
     const pivotPos = this.targetPos.clone().add(this._pivotOffset);
-    this.camera.position.copy(pivotPos).addScaledVector(forward, this._distance);
+    this.camera.position
+      .copy(pivotPos)
+      .addScaledVector(forward, this._distance);
     this.camera.lookAt(pivotPos);
   }
 

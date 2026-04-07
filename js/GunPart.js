@@ -1,4 +1,4 @@
-import * as THREE from 'https://esm.sh/three@0.170.0';
+import * as THREE from "https://esm.sh/three@0.170.0";
 
 /**
  * Represents a single gun part with explode/collapse animation.
@@ -31,7 +31,10 @@ export class GunPart {
   update(deltaTime) {
     if (!this._isAnimating) return;
 
-    this.mesh.position.lerp(this._targetPosition, deltaTime * this.animationSpeed);
+    this.mesh.position.lerp(
+      this._targetPosition,
+      deltaTime * this.animationSpeed,
+    );
 
     if (this.mesh.position.distanceTo(this._targetPosition) < 0.0005) {
       this.mesh.position.copy(this._targetPosition);
@@ -52,7 +55,9 @@ export class GunPart {
   explode() {
     if (this._isExploded) return;
     this._isExploded = true;
-    this._targetPosition = this._originalPosition.clone().add(this.explodedOffset);
+    this._targetPosition = this._originalPosition
+      .clone()
+      .add(this.explodedOffset);
     this._isAnimating = true;
   }
 

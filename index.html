@@ -1,110 +1,157 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gun Viewer 3D</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { overflow: hidden; background: #0a0e1a; font-family: 'Segoe UI', Arial, sans-serif; }
-  #viewer { display: block; width: 100vw; height: 100vh; }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gun Viewer 3D</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        overflow: hidden;
+        background: #0a0e1a;
+        font-family: "Segoe UI", Arial, sans-serif;
+      }
+      #viewer {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
 
-  /* --- Back button --- */
-  #btn-back {
-    position: fixed; top: 20px; left: 20px; z-index: 20;
-    padding: 10px 28px;
-    font-size: 16px; font-weight: 600; color: #d0e0ff;
-    background: linear-gradient(180deg, #2a4a8a 0%, #1a2e5a 100%);
-    border: 2px solid #4a7adf; border-radius: 20px;
-    cursor: pointer; letter-spacing: 0.5px;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
-    box-shadow: 0 0 12px rgba(70,130,255,0.25);
-    transition: background 0.2s, box-shadow 0.2s;
-  }
-  #btn-back:hover {
-    background: linear-gradient(180deg, #3a5a9a 0%, #2a3e6a 100%);
-    box-shadow: 0 0 18px rgba(70,130,255,0.45);
-  }
+      /* --- Back button --- */
+      #btn-back {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 20;
+        padding: 10px 28px;
+        font-size: 16px;
+        font-weight: 600;
+        color: #d0e0ff;
+        background: linear-gradient(180deg, #2a4a8a 0%, #1a2e5a 100%);
+        border: 2px solid #4a7adf;
+        border-radius: 20px;
+        cursor: pointer;
+        letter-spacing: 0.5px;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        box-shadow: 0 0 12px rgba(70, 130, 255, 0.25);
+        transition:
+          background 0.2s,
+          box-shadow 0.2s;
+      }
+      #btn-back:hover {
+        background: linear-gradient(180deg, #3a5a9a 0%, #2a3e6a 100%);
+        box-shadow: 0 0 18px rgba(70, 130, 255, 0.45);
+      }
 
-  /* --- Sidebar panel --- */
-  #sidebar {
-    position: fixed; top: 70px; left: 20px; z-index: 10;
-    width: 280px;
-    padding: 24px 18px;
-    background: rgba(10, 18, 40, 0.85);
-    border: 2px solid #3a6adf;
-    border-radius: 12px;
-    box-shadow:
-      0 0 20px rgba(50,100,255,0.2),
-      inset 0 0 30px rgba(30,60,150,0.15);
-    display: flex; flex-direction: column; gap: 14px;
-  }
+      /* --- Sidebar panel --- */
+      #sidebar {
+        position: fixed;
+        top: 70px;
+        left: 20px;
+        z-index: 10;
+        width: 280px;
+        padding: 24px 18px;
+        background: rgba(10, 18, 40, 0.85);
+        border: 2px solid #3a6adf;
+        border-radius: 12px;
+        box-shadow:
+          0 0 20px rgba(50, 100, 255, 0.2),
+          inset 0 0 30px rgba(30, 60, 150, 0.15);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
 
-  /* Decorative corners */
-  #sidebar::before, #sidebar::after {
-    content: '';
-    position: absolute; width: 18px; height: 18px;
-    border-color: #5a9aff; border-style: solid;
-  }
-  #sidebar::before { top: -1px; left: -1px; border-width: 3px 0 0 3px; border-radius: 12px 0 0 0; }
-  #sidebar::after  { bottom: -1px; right: -1px; border-width: 0 3px 3px 0; border-radius: 0 0 12px 0; }
+      /* Decorative corners */
+      #sidebar::before,
+      #sidebar::after {
+        content: "";
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border-color: #5a9aff;
+        border-style: solid;
+      }
+      #sidebar::before {
+        top: -1px;
+        left: -1px;
+        border-width: 3px 0 0 3px;
+        border-radius: 12px 0 0 0;
+      }
+      #sidebar::after {
+        bottom: -1px;
+        right: -1px;
+        border-width: 0 3px 3px 0;
+        border-radius: 0 0 12px 0;
+      }
 
-  /* --- Sidebar buttons --- */
-  .sidebar-btn {
-    display: block; width: 100%;
-    padding: 14px 10px;
-    font-size: 16px; font-weight: 600; color: #d0e0ff;
-    background: linear-gradient(180deg, #1e3a72 0%, #152a55 100%);
-    border: 1.5px solid #3a6adf;
-    border-radius: 8px;
-    cursor: pointer;
-    text-align: center;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
-    box-shadow: 0 2px 8px rgba(30,70,180,0.2);
-    transition: background 0.2s, box-shadow 0.2s, border-color 0.2s;
-    letter-spacing: 0.3px;
-  }
-  .sidebar-btn:hover {
-    background: linear-gradient(180deg, #2e4a8a 0%, #1e3a6a 100%);
-    border-color: #5a9aff;
-    box-shadow: 0 2px 14px rgba(50,100,255,0.35);
-  }
-  .sidebar-btn:active {
-    background: linear-gradient(180deg, #152a55 0%, #0e1e3a 100%);
-  }
+      /* --- Sidebar buttons --- */
+      .sidebar-btn {
+        display: block;
+        width: 100%;
+        padding: 14px 10px;
+        font-size: 16px;
+        font-weight: 600;
+        color: #d0e0ff;
+        background: linear-gradient(180deg, #1e3a72 0%, #152a55 100%);
+        border: 1.5px solid #3a6adf;
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: center;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        box-shadow: 0 2px 8px rgba(30, 70, 180, 0.2);
+        transition:
+          background 0.2s,
+          box-shadow 0.2s,
+          border-color 0.2s;
+        letter-spacing: 0.3px;
+      }
+      .sidebar-btn:hover {
+        background: linear-gradient(180deg, #2e4a8a 0%, #1e3a6a 100%);
+        border-color: #5a9aff;
+        box-shadow: 0 2px 14px rgba(50, 100, 255, 0.35);
+      }
+      .sidebar-btn:active {
+        background: linear-gradient(180deg, #152a55 0%, #0e1e3a 100%);
+      }
 
-  /* --- Tooltip --- */
-  #tooltip {
-    position: fixed; z-index: 30;
-    padding: 8px 16px;
-    font-size: 15px; color: #fff;
-    background: rgba(10, 20, 50, 0.88);
-    border: 1px solid #4a7adf;
-    border-radius: 6px;
-    pointer-events: none;
-    white-space: nowrap;
-    display: none;
-    box-shadow: 0 0 10px rgba(50,100,255,0.3);
-    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-  }
-</style>
-</head>
-<body>
+      /* --- Tooltip --- */
+      #tooltip {
+        position: fixed;
+        z-index: 30;
+        padding: 8px 16px;
+        font-size: 15px;
+        color: #fff;
+        background: rgba(10, 20, 50, 0.88);
+        border: 1px solid #4a7adf;
+        border-radius: 6px;
+        pointer-events: none;
+        white-space: nowrap;
+        display: none;
+        box-shadow: 0 0 10px rgba(50, 100, 255, 0.3);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="viewer"></canvas>
 
-<canvas id="viewer"></canvas>
+    <button id="btn-back">Back</button>
 
-<button id="btn-back">Back</button>
+    <div id="sidebar">
+      <button class="sidebar-btn" data-action="reset">Lắp ghép</button>
+      <button class="sidebar-btn" data-part="0">Loa che lửa</button>
+      <button class="sidebar-btn" data-part="1">Nòng súng</button>
+      <button class="sidebar-btn" data-part="2">Hộp khóa nòng</button>
+      <button class="sidebar-btn" data-part="3">Khóa nòng</button>
+    </div>
 
-<div id="sidebar">
-  <button class="sidebar-btn" data-action="reset">Lắp ghép</button>
-  <button class="sidebar-btn" data-part="0">Loa che lửa</button>
-  <button class="sidebar-btn" data-part="1">Nòng súng</button>
-  <button class="sidebar-btn" data-part="2">Hộp khóa nòng</button>
-  <button class="sidebar-btn" data-part="3">Khóa nòng</button>
-</div>
+    <div id="tooltip"></div>
 
-<div id="tooltip"></div>
-
-<script type="module" src="js/main.js"></script>
-</body>
+    <script type="module" src="js/main.js"></script>
+  </body>
 </html>
